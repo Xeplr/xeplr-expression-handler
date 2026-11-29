@@ -65,6 +65,30 @@ test('dates', function () {
   assert.strictEqual(val('monthkey(d) || " " || quarterkey(d) || " " || daykey(d)'), '2026-07 2026-Q3 2026-07-29');
 });
 
+test('the hour of a date and time', function () {
+  assert.strictEqual(val('hour("2016-02-08 05:46:00")'), 5);
+  assert.strictEqual(val('hour("2016-02-08 23:59:59")'), 23);
+  assert.strictEqual(val('hourkey("2016-02-08 05:46:00")'), '2016-02-08 05');
+  // A Date by its UTC clock, as a database driver hands a timestamp over —
+  // never the server's zone.
+  var at = new Date(Date.UTC(2016, 1, 8, 23, 30));
+  assert.strictEqual(val('hour(t)', { t: at }), 23);
+  assert.strictEqual(val('hourkey(t)', { t: at }), '2016-02-08 23');
+  // Text by its own digits, a zone written on it included.
+  assert.strictEqual(val('hour("2016-02-08T05:46:00+05:30")'), 5);
+  // Other ways of writing a date still give an hour.
+  assert.strictEqual(typeof val('hour("Feb 8, 2016 05:46:00 GMT")'), 'number');
+  assert.strictEqual(val('hour(t)', { t: 1454910360000 }), 5);
+  assert.strictEqual(val('hour(t)', { t: new Date('nonsense') }), null);
+  // A date with no time is its midnight; nothing is nothing.
+  assert.strictEqual(val('hour("2016-02-08")'), 0);
+  assert.strictEqual(val('hourkey("2016-02-08")'), '2016-02-08 00');
+  assert.strictEqual(val('hour(blank)'), null);
+  assert.strictEqual(val('hourkey("nonsense")'), null);
+  // Keys sort as time does.
+  assert.ok(val('hourkey("2016-02-08 09:00")') < val('hourkey("2016-02-08 10:00")'));
+});
+
 test('a date-only string is that calendar day in any time zone', function () {
   // Built from its parts — "2026-05-01" must never read as April 30th.
   assert.strictEqual(val('day("2026-05-01")'), 1);
