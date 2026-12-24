@@ -56,6 +56,7 @@ saved BI formula keeps working, with the changes listed below.
 | Numbers, text | `42` `3.5` `1e3` `"text"` `'text'` (a doubled quote or a backslash escapes) |
 | Constants | `true` `false` `null` |
 | Columns / fields | `revenue`, `café`, dotted paths `form.country` · any name in brackets: `[order month]` |
+| List items | `rows[0].active` or `rows.0.active`, the same thing (the second as `{…}` values write it); written back as `rows[0]` |
 | Maths | `+ - * / % ^` |
 | Text join | `a \|\| b` |
 | Compare | `=` `==` `!=` `<>` `<` `<=` `>` `>=` · `x in (1, 2, 3)` |

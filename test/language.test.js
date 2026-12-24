@@ -211,3 +211,18 @@ test('toText writes 1.x conditions as formulas too', function () {
   // …and what it writes still compiles.
   assert.strictEqual(xf.compile(xf.toText({ left: { field: 'score' }, op: 'between', right: { value: [1, 10] } }))({ score: 5 }), true);
 });
+
+// ── a list item: rows[0] and rows.0 are the same, as {…} values write it too ──
+test('a list item can be written rows[0] or rows.0', function () {
+  var row = { rows: [{ active: true, n: 5 }, { n: 7 }], steps: { gate: { output: { rows: [{ active: true }] } } } };
+  assert.strictEqual(run('rows[0].active', row), true);
+  assert.strictEqual(run('rows.0.active', row), true);
+  assert.strictEqual(run('rows.1.n + 1', row), 8);
+  assert.strictEqual(run('steps.gate.output.rows.0.active = true', row), true);
+  assert.strictEqual(run('rows.9.n', row), null, 'an item that is not there is nothing');
+  assert.strictEqual(run('rows.0.n * .5', row), 2.5, 'a decimal elsewhere is still a number');
+  assert.deepStrictEqual(xf.parse('rows.0.n'), xf.parse('rows[0].n'), 'one tree, whichever way it is written');
+  assert.strictEqual(xf.toText(xf.parse('rows.0.n')), 'rows[0].n', 'written back as [0]');
+  assert.strictEqual(xf.toText(xf.parse('steps.g.output.rows.12')), 'steps.g.output.rows[12]');
+  assert.ok(errorOf('rows.0.__proto__'), 'blocked names stay blocked after an index');
+});
