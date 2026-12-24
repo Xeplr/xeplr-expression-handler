@@ -39,6 +39,7 @@ engine/suite workflow, actions, actions-params. SQL translation of formulas is N
 - Compile cache key includes the run context; a context holding a function is not cached.
 - `registerFunction()` is process-global and cannot override `special`/`aggregate` built-ins. It clears `index.js` caches but not `lib/evaluate.js`'s `compiled` WeakMap.
 - Totals: max 2 levels (`maxLevels`), `maxListItems`, `maxDistinct`, `maxSteps` — clear errors, not OOM.
+- A list item is `rows[0]` or `rows.0` (the tokenizer reads `.0` as a number; `pathSegments()` takes it as an index right after a path). `toText()` writes `[0]`. `{…}` values in schema-handler read both too — keep the two in step.
 - No Node-only APIs (browser bundle).
 
 ## Test
